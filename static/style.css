@@ -102,6 +102,10 @@ mark{background:linear-gradient(100deg,rgba(143,227,240,.95),rgba(201,179,255,.9
 mark.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,60%{background:#F5BB72}100%{background:linear-gradient(100deg,rgba(143,227,240,.95),rgba(201,179,255,.95))}}
 .footer-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.progress-label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.progress-label p{margin:0}
+.progress-track{height:14px;margin:12px 0 18px;overflow:hidden;border:1px solid var(--edge);border-radius:999px;background:rgba(255,255,255,.65);box-shadow:inset 0 2px 5px rgba(30,27,75,.12)}
+.progress-fill{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--violet),var(--pink),var(--cyan));transition:width .3s ease}
 .skeleton{height:130px;border:1px solid var(--edge);border-radius:18px;margin-top:14px;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.9),rgba(255,255,255,.55));background-size:200% 100%;animation:sh 1.4s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .pulse{animation:pl 1.6s ease-in-out infinite}

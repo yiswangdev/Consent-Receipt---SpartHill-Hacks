@@ -1,4 +1,4 @@
-"""Test Groq on the sample policy.   Usage:  python -m scripts.check_providers"""
+"""Test Ollama on the sample policy. Usage: python -m scripts.check_providers"""
 import time
 from pathlib import Path
 from app import analyzer as a
@@ -7,9 +7,9 @@ text = (Path(__file__).resolve().parent.parent / "samples" / "sample_policy.txt"
 prompt = f"{a.RULES}\n\n<policy>\n{text}\n</policy>"
 providers = a.active_providers()
 if not providers:
-    raise SystemExit("FAIL: GROQ_API_KEY is missing or still has the example placeholder. Add a real key to .env.")
+    raise SystemExit("FAIL: Ollama is not configured.")
 
-print("Groq configured:", bool(providers))
+print("Ollama configured:", bool(providers))
 failed = False
 for p in providers:
     for m in a.models_for(p):
@@ -21,5 +21,5 @@ for p in providers:
             failed = True
             print(f"  FAIL  {p}/{m}: {str(e)[:260]}")
 if failed:
-    raise SystemExit("\nGroq check failed. Verify the key and model in .env, then retry.")
-print("\nGroq is reachable and the response was parsed successfully.")
+    raise SystemExit("\nOllama check failed. Start Ollama and verify OLLAMA_URL and OLLAMA_MODEL in .env.")
+print("\nOllama is reachable and the response was parsed successfully.")

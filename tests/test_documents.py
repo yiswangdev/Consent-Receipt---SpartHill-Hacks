@@ -8,6 +8,7 @@ from reportlab.pdfgen import canvas
 
 from app.documents import DocumentError, extract_policy_text
 from app.main import app
+from app.models import PolicyAnalysis
 from app.report import PolicyReport, build_report_pdf
 
 
@@ -52,7 +53,7 @@ def test_builds_downloadable_pdf_report():
         "overview": "A short overview.",
         "generated_at": "2026-10-23T10:00:00+00:00",
         "policy_sha256": "a" * 64,
-        "model": "groq/test-model",
+        "model": "ollama/test-model",
         "disclosures": [{
             "category": "data_sharing", "summary": "They share account data.",
             "evidence": "We share account data with providers.", "status": "disclosed",
@@ -79,11 +80,51 @@ def test_extract_endpoint_accepts_text_upload():
     assert response.json()["policy_text"] == "A sample privacy policy."
 
 
+def test_extract_endpoint_accepts_upload_over_previous_size_limit():
+    payload = b"x" * (10 * 1024 * 1024 + 1)
+
+    response = TestClient(app).post(
+        "/api/extract", files={"file": ("large-policy.txt", payload, "text/plain")}
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()["policy_text"]) == len(payload)
+
+
+def test_analyze_endpoint_accepts_policy_over_previous_character_limit(monkeypatch):
+    from app import main as main_module
+
+    analysis = {
+        "company": "Example Co", "overview": "A short overview.",
+        "disclosures": [{
+            "category": "data_sharing", "summary": "They share account data.",
+            "evidence": "We share account data with providers.", "status": "disclosed",
+        }],
+    }
+    monkeypatch.setattr(
+        main_module, "analyze_policy",
+        lambda text, progress_callback=None: (
+            PolicyAnalysis.model_validate(analysis), "ollama/test-model"
+        ),
+    )
+    policy = "x" * 60_001
+
+    client = TestClient(app)
+    response = client.post("/api/analyze", json={"policy_text": policy})
+
+    assert response.status_code == 202
+    result = client.get(f"/api/analyze/{response.json()['job_id']}")
+    assert result.status_code == 200
+    assert result.json()["status"] == "complete"
+    assert result.json()["progress"] == 100
+    assert len(result.json()["receipt"]["policy_text"]) == len(policy)
+
+
 def test_report_endpoint_returns_pdf():
     report = {
         "company": "Example Co", "overview": "A short overview.",
         "generated_at": "2026-10-23T10:00:00+00:00", "policy_sha256": "a" * 64,
-        "model": "groq/test-model", "disclosures": [],
+        "model": "ollama/test-model", "disclosures": [],
         "stats": {"quotes_checked": 0, "quotes_verified": 0}, "disclaimer": "Not legal advice.",
     }
 

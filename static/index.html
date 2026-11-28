@@ -37,20 +37,27 @@
       </div>
       <textarea id="policy" spellcheck="false" placeholder="Paste a privacy policy here…" aria-label="Privacy policy text"></textarea>
       <div class="composer-bar">
-        <span id="count" class="muted">0 / 60,000</span>
+        <span id="count" class="muted">0 characters</span>
         <div class="actions">
           <button id="sample" class="ghost" type="button">Use sample policy</button>
           <button id="go" class="primary" type="button">Generate receipt</button>
         </div>
       </div>
     </div>
-    <p class="fine">Policy text is sent to Groq for analysis. Uploaded files are extracted in memory and not stored.</p>
+    <p class="fine">Policy text is analyzed by Ollama on this computer. Uploaded files are extracted in memory and not stored.</p>
     <div id="error" class="error" role="alert" hidden></div>
   </section>
 
   <section id="loading" class="results-grid" hidden aria-live="polite">
     <div>
-      <p class="muted pulse">Reading the policy and checking every quote…</p>
+      <div class="progress-label">
+        <p id="progressMessage" class="muted">Preparing the first section.</p>
+        <span id="progressPercent" class="muted">0%</span>
+      </div>
+      <div id="analysisProgress" class="progress-track" role="progressbar"
+           aria-label="Policy analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="analysisProgressFill" class="progress-fill"></div>
+      </div>
       <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
     </div>
   </section>

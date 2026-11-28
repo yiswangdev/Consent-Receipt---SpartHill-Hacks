@@ -16,7 +16,7 @@ const UI_LABELS = {
   voiceFallback: "No voice is installed for this language; playback will request the selected language.",
 };
 const LANGUAGE_LOCALES = { en: "en-US", es: "es-ES", fr: "fr-FR", hi: "hi-IN", ar: "ar-SA", "zh-CN": "zh-CN", pt: "pt-BR", de: "de-DE" };
-let receipt = null, maxChars = 60000, currentLanguage = "en", activeTranslation = null, translationCache = {};
+let receipt = null, currentLanguage = "en", activeTranslation = null, translationCache = {};
 
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const show = (id, on) => ($(id).hidden = !on);
@@ -32,10 +32,26 @@ async function readApiJson(response) {
   if (!response.ok) throw new Error(data.detail || `Request failed (HTTP ${response.status}).`);
   return data;
 }
+function setAnalysisProgress(progress, message) {
+  const value = Math.max(0, Math.min(100, progress));
+  $("#analysisProgress").setAttribute("aria-valuenow", String(value));
+  $("#analysisProgressFill").style.width = `${value}%`;
+  $("#progressPercent").textContent = `${value}%`;
+  $("#progressMessage").textContent = message;
+}
+async function waitForAnalysis(jobId) {
+  while (true) {
+    const response = await fetch(`/api/analyze/${encodeURIComponent(jobId)}`);
+    const job = await readApiJson(response);
+    setAnalysisProgress(job.progress, job.message);
+    if (job.status === "complete") return job.receipt;
+    await new Promise((resolve) => window.setTimeout(resolve, 400));
+  }
+}
 
 // ---------- input ----------
 $("#policy").addEventListener("input", () => {
-  $("#count").textContent = `${$("#policy").value.length.toLocaleString()} / ${maxChars.toLocaleString()}`;
+  $("#count").textContent = `${$("#policy").value.length.toLocaleString()} characters`;
 });
 $("#policyFile").addEventListener("change", async () => {
   const file = $("#policyFile").files[0];
@@ -61,20 +77,17 @@ $("#sample").onclick = async () => {
     showError(e.message === "Failed to fetch" ? "Can't reach the server. Is it running?" : e.message);
   }
 };
-fetch("/api/health").then(readApiJson).then((h) => {
-  maxChars = h.max_chars; $("#policy").dispatchEvent(new Event("input"));
-  if (!h.key_configured) showError("No valid Groq API key found. Replace the example GROQ_API_KEY in your .env file and restart the server.");
-}).catch((e) => showError(e.message === "Failed to fetch" ? "Can't reach the server. Is it running?" : e.message));
-
 $("#go").onclick = async () => {
   showError(""); stopSpeech(); resetLanguage();
   const text = $("#policy").value.trim();
   if (text.length < 200) return showError("Paste the full privacy policy (at least a few paragraphs).");
   $("#go").disabled = true; $("#go").textContent = "Analyzing…";
+  setAnalysisProgress(0, "Preparing the first section.");
   show("#loading", true); show("#results", false);
   try {
     const r = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ policy_text: text }) });
-    const j = await readApiJson(r);
+    const started = await readApiJson(r);
+    const j = await waitForAnalysis(started.job_id);
     receipt = j; render(j);
   } catch (e) { showError(e.message); show("#intake", true); }
   finally { show("#loading", false); $("#go").disabled = false; $("#go").textContent = "Generate receipt"; }

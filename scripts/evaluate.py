@@ -1,7 +1,7 @@
 """Run ConsentReceipt against the labeled fictional policies and print metrics.
 
 Usage:  python -m scripts.evaluate
-Needs GROQ_API_KEY. Pauses between calls to respect free-tier rate limits.
+Uses the local Ollama provider configured in .env.
 """
 import json, re, sys, time
 from pathlib import Path

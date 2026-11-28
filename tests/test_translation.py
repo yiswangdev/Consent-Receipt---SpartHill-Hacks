@@ -21,7 +21,7 @@ def request():
 
 
 def test_translation_preserves_categories_and_label_keys(monkeypatch):
-    monkeypatch.setattr(translation, "active_providers", lambda: ["groq"])
+    monkeypatch.setattr(translation, "active_providers", lambda: ["ollama"])
     monkeypatch.setattr(translation, "models_for", lambda provider: ["test-model"])
     prompts = []
     translated = {
@@ -42,7 +42,7 @@ def test_translation_preserves_categories_and_label_keys(monkeypatch):
 
 
 def test_translation_rejects_changed_category_ids(monkeypatch):
-    monkeypatch.setattr(translation, "active_providers", lambda: ["groq"])
+    monkeypatch.setattr(translation, "active_providers", lambda: ["ollama"])
     monkeypatch.setattr(translation, "models_for", lambda provider: ["test-model"])
     changed = {
         "overview": "Resumen", "disclaimer": "Aviso",
@@ -59,7 +59,7 @@ def test_translation_rejects_changed_category_ids(monkeypatch):
 def test_translation_requires_configured_provider(monkeypatch):
     monkeypatch.setattr(translation, "active_providers", lambda: [])
 
-    with pytest.raises(RuntimeError, match="GROQ_API_KEY"):
+    with pytest.raises(RuntimeError, match="Ollama"):
         translation.translate_receipt(request())
 
 
