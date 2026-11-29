@@ -1,0 +1,19 @@
+{
+  "name": "consent-receipt-extension",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.80",
+    "jspdf": "^4.2.1",
+    "mammoth": "^1.9.1",
+    "pdfjs-dist": "^6.2.108"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}
